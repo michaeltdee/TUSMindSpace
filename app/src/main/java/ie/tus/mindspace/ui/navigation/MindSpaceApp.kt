@@ -12,11 +12,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ie.tus.mindspace.data.resources
 import ie.tus.mindspace.ui.screens.ContactScreen
 import ie.tus.mindspace.ui.screens.HomeScreen
 import ie.tus.mindspace.ui.screens.JournalEditorScreen
 import ie.tus.mindspace.ui.screens.JournalScreen
 import ie.tus.mindspace.ui.screens.MeditateScreen
+import ie.tus.mindspace.ui.screens.ResourceDetailScreen
 import ie.tus.mindspace.ui.screens.ResourcesScreen
 import ie.tus.mindspace.ui.screens.SessionCompleteScreen
 import ie.tus.mindspace.ui.screens.SessionScreen
@@ -67,9 +69,19 @@ fun MindSpaceApp() {
                     onOpenEntry = { id -> navController.navigate("journal/edit/$id") }
                 )
             }
-            composable(Routes.RESOURCES) { ResourcesScreen() }
+            composable(Routes.RESOURCES) {
+                ResourcesScreen(
+                    onContact = { navController.navigate(Routes.CONTACT) },
+                    onOpenResource = { id -> navController.navigate("resource/$id") }
+                )
+            }
             composable(Routes.SETTINGS) { SettingsScreen(onContact = { navController.navigate(Routes.CONTACT) }) }
             composable(Routes.CONTACT) { ContactScreen() }
+            composable(Routes.RESOURCE) { backStackEntry ->
+                // Find the resource whose id is in the route (ids come from our own list, so it exists).
+                val id = backStackEntry.arguments?.getString("id")
+                ResourceDetailScreen(resource = resources.first { it.id == id })
+            }
             // Both journal routes show the same editor. Its ViewModel reads the {id} (if any)
             // from the route: no id means a new entry. popBackStack() goes back to the list.
             composable(Routes.JOURNAL_NEW) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
