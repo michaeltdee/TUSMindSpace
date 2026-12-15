@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import ie.tus.mindspace.MindSpaceApplication
 import ie.tus.mindspace.data.MeditationSession
 import ie.tus.mindspace.data.meditations
+import ie.tus.mindspace.sync.CloudSync
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -68,9 +69,9 @@ class SessionViewModel(
     private suspend fun finish() {
         val secondsDone = totalSeconds - secondsLeft
         if (secondsDone >= 60) {
-            sessionDao.insert(
-                MeditationSession(meditationId = meditation.id, title = meditation.title, seconds = secondsDone)
-            )
+            val session = MeditationSession(meditationId = meditation.id, title = meditation.title, seconds = secondsDone)
+            sessionDao.insert(session)
+            CloudSync.uploadSession(session) // copy to the cloud too (if Firebase is set up)
         }
         finishedSeconds = secondsDone
     }
