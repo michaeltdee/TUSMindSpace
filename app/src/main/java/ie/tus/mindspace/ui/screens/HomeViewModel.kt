@@ -29,9 +29,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             moodDao.insert(MoodLog(mood = mood.name))
         }
     }
+}
 
-    // Midnight today, in epoch millis, so we only look at moods logged today.
-    private fun startOfToday(): Long {
-        return LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    }
+// Midnight today, in epoch millis, so we only look at moods logged today.
+// Outside the class so the journal editor can use it too.
+fun startOfToday(): Long {
+    return LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 }

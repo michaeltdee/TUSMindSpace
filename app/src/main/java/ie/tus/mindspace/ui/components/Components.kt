@@ -40,10 +40,11 @@ fun ScreenColumn(title: String, content: @Composable ColumnScope.() -> Unit) {
 }
 
 // A rounded, pale green card with a title and any content below it. Used for each section of a screen.
+// The optional modifier lets a screen add extras, e.g. Modifier.clickable to make the card tappable.
 @Composable
-fun MindCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+fun MindCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {

@@ -57,11 +57,17 @@ fun MindSpaceApp() {
             composable(Routes.HOME) { HomeScreen() }
             composable(Routes.MEDITATE) { MeditateScreen() }
             composable(Routes.JOURNAL) {
-                JournalScreen(onNewEntry = { navController.navigate(Routes.JOURNAL_EDIT) })
+                JournalScreen(
+                    onNewEntry = { navController.navigate(Routes.JOURNAL_NEW) },
+                    onOpenEntry = { id -> navController.navigate("journal/edit/$id") }
+                )
             }
             composable(Routes.RESOURCES) { ResourcesScreen() }
             composable(Routes.SETTINGS) { SettingsScreen() }
-            composable(Routes.JOURNAL_EDIT) { JournalEditorScreen() }
+            // Both journal routes show the same editor. Its ViewModel reads the {id} (if any)
+            // from the route: no id means a new entry. popBackStack() goes back to the list.
+            composable(Routes.JOURNAL_NEW) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
+            composable(Routes.JOURNAL_EDIT) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
         }
     }
 }
