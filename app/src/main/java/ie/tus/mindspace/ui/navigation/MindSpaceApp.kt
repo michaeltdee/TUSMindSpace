@@ -67,7 +67,7 @@ fun MindSpaceApp() {
                     onOpenEntry = { id -> navController.navigate("journal/edit/$id") }
                 )
             }
-            composable(Routes.RESOURCES) { ResourcesScreen() }
+            composable(Routes.RESOURCES) { ResourcesScreen(onContact = { navController.navigate(Routes.CONTACT) }) }
             composable(Routes.SETTINGS) { SettingsScreen(onContact = { navController.navigate(Routes.CONTACT) }) }
             composable(Routes.CONTACT) { ContactScreen() }
             // Both journal routes show the same editor. Its ViewModel reads the {id} (if any)
