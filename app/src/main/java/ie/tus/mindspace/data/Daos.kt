@@ -3,6 +3,7 @@ package ie.tus.mindspace.data
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -11,8 +12,13 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MoodDao {
     // Saves one mood. "suspend" means it runs in the background without freezing the screen.
-    @Insert
+    // REPLACE: if a mood with the same id already exists (e.g. downloaded by "Sync now"), overwrite it.
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(moodLog: MoodLog)
+
+    // Every mood, used by "Sync now" to upload them all.
+    @Query("SELECT * FROM mood_logs")
+    fun allMoods(): Flow<List<MoodLog>>
 
     // The newest mood saved since startOfDay (midnight today), or null if none.
     // It is a Flow, so the screen is told again every time the table changes.
@@ -44,8 +50,8 @@ interface JournalDao {
 // The database queries for finished meditation sessions.
 @Dao
 interface MeditationSessionDao {
-    // Saves one finished session.
-    @Insert
+    // Saves one finished session. REPLACE: overwrite a session with the same id (e.g. from "Sync now").
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(session: MeditationSession)
 
     // Every session, newest first. Used for the streak and the minutes this week.

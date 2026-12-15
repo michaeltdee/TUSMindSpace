@@ -56,6 +56,14 @@ fun SettingsScreen(onContact: () -> Unit, viewModel: SettingsViewModel = viewMod
 
         MindCard(title = "Cloud backup") {
             Text(CloudSync.status)
+            // Only possible when Firebase is set up; disabled while a sync is running.
+            Button(
+                onClick = { viewModel.syncNow() },
+                enabled = CloudSync.isConfigured() && viewModel.syncMessage != "Syncing…"
+            ) { Text("Sync now") }
+            if (viewModel.syncMessage.isNotEmpty()) {
+                Text(viewModel.syncMessage)
+            }
         }
 
         MindCard(title = "Help") {

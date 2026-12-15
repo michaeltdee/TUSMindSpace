@@ -8,10 +8,13 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
+import ie.tus.mindspace.data.AppDatabase
 import ie.tus.mindspace.data.JournalEntry
 import ie.tus.mindspace.data.MeditationSession
 import ie.tus.mindspace.data.MoodLog
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 
 // Everything to do with Firebase (the optional cloud backup) lives here.
 // Firebase only works if app/google-services.json was added; otherwise everything says "Not configured".
@@ -59,21 +62,13 @@ object CloudSync {
     // Copies one mood to users/{uid}/moods/{id}.
     fun uploadMood(mood: MoodLog) {
         val document = userDocument("moods", mood.id) ?: return
-        val data = mapOf("id" to mood.id, "mood" to mood.mood, "createdAt" to mood.createdAt)
-        document.set(data).addOnFailureListener { e -> Log.w(TAG, "Mood upload failed", e) }
+        document.set(moodData(mood)).addOnFailureListener { e -> Log.w(TAG, "Mood upload failed", e) }
     }
 
     // Copies one journal entry to users/{uid}/journal/{id}.
     fun uploadJournalEntry(entry: JournalEntry) {
         val document = userDocument("journal", entry.id) ?: return
-        val data = mapOf(
-            "id" to entry.id,
-            "title" to entry.title,
-            "body" to entry.body,
-            "createdAt" to entry.createdAt,
-            "updatedAt" to entry.updatedAt
-        )
-        document.set(data).addOnFailureListener { e -> Log.w(TAG, "Journal upload failed", e) }
+        document.set(journalData(entry)).addOnFailureListener { e -> Log.w(TAG, "Journal upload failed", e) }
     }
 
     // Deletes a journal entry's copy from users/{uid}/journal/{id}.
@@ -85,14 +80,95 @@ object CloudSync {
     // Copies one finished meditation session to users/{uid}/sessions/{id}.
     fun uploadSession(session: MeditationSession) {
         val document = userDocument("sessions", session.id) ?: return
-        val data = mapOf(
-            "id" to session.id,
-            "meditationId" to session.meditationId,
-            "title" to session.title,
-            "seconds" to session.seconds,
-            "completedAt" to session.completedAt
-        )
-        document.set(data).addOnFailureListener { e -> Log.w(TAG, "Session upload failed", e) }
+        document.set(sessionData(session)).addOnFailureListener { e -> Log.w(TAG, "Session upload failed", e) }
+    }
+
+    // The fields stored in Firestore for each kind of row (the same names as in Room).
+    private fun moodData(mood: MoodLog) = mapOf("id" to mood.id, "mood" to mood.mood, "createdAt" to mood.createdAt)
+
+    private fun journalData(entry: JournalEntry) = mapOf(
+        "id" to entry.id,
+        "title" to entry.title,
+        "body" to entry.body,
+        "createdAt" to entry.createdAt,
+        "updatedAt" to entry.updatedAt
+    )
+
+    private fun sessionData(session: MeditationSession) = mapOf(
+        "id" to session.id,
+        "meditationId" to session.meditationId,
+        "title" to session.title,
+        "seconds" to session.seconds,
+        "completedAt" to session.completedAt
+    )
+
+    // --- Sync now ---
+    // Makes Room and Firestore match. Throws an exception (with a message to show) if it fails.
+    // 1. Download the user's cloud copies and add any that are missing here
+    //    (for journal entries, keep whichever copy has the newer updatedAt).
+    // 2. Upload every local row, so the cloud has everything this phone has.
+    // We download first so that an older copy on this phone can't overwrite a newer one in the cloud.
+    suspend fun syncNow(database: AppDatabase) {
+        if (!isConfigured()) throw IllegalStateException("Cloud backup is not configured")
+        signIn()
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: throw IllegalStateException(status)
+        val userDocument = FirebaseFirestore.getInstance().collection("users").document(uid)
+        val moodDao = database.moodDao()
+        val journalDao = database.journalDao()
+        val sessionDao = database.meditationSessionDao()
+
+        // Give up after 30 seconds (e.g. no internet) instead of showing "Syncing…" for ever.
+        withTimeout(30_000) {
+            // 1a. Moods never change, so a downloaded mood is simply inserted (REPLACE).
+            for (document in userDocument.collection("moods").get().await()) {
+                moodDao.insert(
+                    MoodLog(
+                        id = document.id,
+                        mood = document.getString("mood") ?: "",
+                        createdAt = document.getLong("createdAt") ?: 0
+                    )
+                )
+            }
+
+            // 1b. Journal entries can be edited, so only keep the cloud copy if it is newer.
+            for (document in userDocument.collection("journal").get().await()) {
+                val cloudEntry = JournalEntry(
+                    id = document.id,
+                    title = document.getString("title") ?: "",
+                    body = document.getString("body") ?: "",
+                    createdAt = document.getLong("createdAt") ?: 0,
+                    updatedAt = document.getLong("updatedAt") ?: 0
+                )
+                val localEntry = journalDao.getById(cloudEntry.id)
+                if (localEntry == null || cloudEntry.updatedAt > localEntry.updatedAt) {
+                    journalDao.save(cloudEntry)
+                }
+            }
+
+            // 1c. Sessions never change either, so they are inserted (REPLACE).
+            for (document in userDocument.collection("sessions").get().await()) {
+                sessionDao.insert(
+                    MeditationSession(
+                        id = document.id,
+                        meditationId = document.getString("meditationId") ?: "",
+                        title = document.getString("title") ?: "",
+                        seconds = (document.getLong("seconds") ?: 0).toInt(),
+                        completedAt = document.getLong("completedAt") ?: 0
+                    )
+                )
+            }
+
+            // 2. Upload every local row. await() waits for each write, so errors are reported.
+            for (mood in moodDao.allMoods().first()) {
+                userDocument.collection("moods").document(mood.id).set(moodData(mood)).await()
+            }
+            for (entry in journalDao.allEntries().first()) {
+                userDocument.collection("journal").document(entry.id).set(journalData(entry)).await()
+            }
+            for (session in sessionDao.allSessions().first()) {
+                userDocument.collection("sessions").document(session.id).set(sessionData(session)).await()
+            }
+        }
     }
 
     // The Firestore document users/{uid}/{collection}/{id}, or null if Firebase isn't set up
