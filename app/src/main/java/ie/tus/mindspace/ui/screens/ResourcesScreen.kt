@@ -3,20 +3,73 @@ package ie.tus.mindspace.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
+import ie.tus.mindspace.BuildConfig
+import ie.tus.mindspace.data.Campus
+import ie.tus.mindspace.data.Resource
 import ie.tus.mindspace.data.ResourceType
 import ie.tus.mindspace.data.campuses
 import ie.tus.mindspace.ui.components.MindCard
 import ie.tus.mindspace.ui.components.ScreenColumn
 
-// Resources tab: campus chips, Service/Event chips, the matching resources, and a Contact Us button.
+// True if a Maps API key was put in local.properties. Without one, maps can't load,
+// so we show a "Map unavailable" card instead and the rest of the app still works.
+val mapsAvailable = BuildConfig.MAPS_API_KEY.isNotBlank()
+
+// Shown instead of a map when there is no Maps API key.
+@Composable
+fun MapUnavailableCard() {
+    MindCard(title = "Map unavailable – see README") {
+        Text("Add MAPS_API_KEY to local.properties to show the map.")
+    }
+}
+
+// A Google Map centred on the campus, with a marker for each resource:
+// green for services, blue (azure) for events. Tapping a marker shows its name and description.
+@Composable
+fun ResourcesMap(campus: Campus, resources: List<Resource>) {
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(LatLng(campus.latitude, campus.longitude), 15f)
+    }
+    // When a different campus is selected, move the map smoothly to it.
+    LaunchedEffect(campus) {
+        cameraPositionState.animate(CameraUpdateFactory.newLatLng(LatLng(campus.latitude, campus.longitude)))
+    }
+
+    GoogleMap(
+        modifier = Modifier.fillMaxWidth().height(250.dp),
+        cameraPositionState = cameraPositionState
+    ) {
+        resources.forEach { resource ->
+            val hue = if (resource.type == ResourceType.Service) BitmapDescriptorFactory.HUE_GREEN else BitmapDescriptorFactory.HUE_AZURE
+            Marker(
+                state = rememberUpdatedMarkerState(position = LatLng(resource.latitude, resource.longitude)),
+                title = resource.name,
+                snippet = resource.description, // shown under the title in the info window
+                icon = BitmapDescriptorFactory.defaultMarker(hue)
+            )
+        }
+    }
+}
+
+// Resources tab: campus chips, Service/Event chips, a map, the matching resources, and a Contact Us button.
 @Composable
 fun ResourcesScreen(onContact: () -> Unit, viewModel: ResourcesViewModel = viewModel()) {
     val visibleResources = viewModel.visibleResources()
@@ -47,6 +100,12 @@ fun ResourcesScreen(onContact: () -> Unit, viewModel: ResourcesViewModel = viewM
                     label = { Text(type.name) }
                 )
             }
+        }
+
+        if (mapsAvailable) {
+            ResourcesMap(campus = viewModel.selectedCampus, resources = visibleResources)
+        } else {
+            MapUnavailableCard()
         }
 
         if (visibleResources.isEmpty()) {

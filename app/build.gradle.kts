@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp) // runs Room's code generator
 }
+
+// Read MAPS_API_KEY from local.properties (a file that is never committed to git).
+// If the file or the key is missing, the key is just "" and the app shows "Map unavailable".
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+val mapsApiKey = localProperties.getProperty("MAPS_API_KEY", "")
 
 android {
     namespace = "ie.tus.mindspace"
@@ -16,6 +27,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Give the key to the manifest (${MAPS_API_KEY}) for the Google Maps SDK...
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        // ...and to the Kotlin code as BuildConfig.MAPS_API_KEY, so it can check if there is one.
+        buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
     }
 
     buildTypes {
@@ -33,6 +49,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true // generate the BuildConfig class (used for MAPS_API_KEY)
     }
 }
 
@@ -53,6 +70,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.maps.compose)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
