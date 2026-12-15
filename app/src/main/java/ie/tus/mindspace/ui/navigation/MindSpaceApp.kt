@@ -17,6 +17,7 @@ import ie.tus.mindspace.ui.screens.JournalEditorScreen
 import ie.tus.mindspace.ui.screens.JournalScreen
 import ie.tus.mindspace.ui.screens.MeditateScreen
 import ie.tus.mindspace.ui.screens.ResourcesScreen
+import ie.tus.mindspace.ui.screens.SessionScreen
 import ie.tus.mindspace.ui.screens.SettingsScreen
 
 // The whole app's layout: the tab bar (or side rail) plus the screen for the current route.
@@ -55,7 +56,9 @@ fun MindSpaceApp() {
             modifier = Modifier.statusBarsPadding() // keep content below the status bar
         ) {
             composable(Routes.HOME) { HomeScreen() }
-            composable(Routes.MEDITATE) { MeditateScreen() }
+            composable(Routes.MEDITATE) {
+                MeditateScreen(onStart = { id -> navController.navigate("session/$id") })
+            }
             composable(Routes.JOURNAL) {
                 JournalScreen(
                     onNewEntry = { navController.navigate(Routes.JOURNAL_NEW) },
@@ -68,6 +71,7 @@ fun MindSpaceApp() {
             // from the route: no id means a new entry. popBackStack() goes back to the list.
             composable(Routes.JOURNAL_NEW) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
             composable(Routes.JOURNAL_EDIT) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
+            composable(Routes.SESSION) { SessionScreen() }
         }
     }
 }

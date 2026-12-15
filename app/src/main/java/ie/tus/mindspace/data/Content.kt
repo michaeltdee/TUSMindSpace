@@ -10,3 +10,24 @@ val affirmations = listOf(
     "My feelings are valid, and they will pass.",
     "I can pause, breathe and begin again."
 )
+
+// The two kinds of meditation: Guided (with instructions) or Timed (just a quiet timer).
+enum class MeditationType { Guided, Timed }
+
+// One meditation the student can start from the Meditate tab.
+data class Meditation(
+    val id: String,
+    val title: String,
+    val description: String,
+    val minutes: Int,
+    val type: MeditationType
+)
+
+// The fixed list of meditations shown on the Meditate tab.
+val meditations = listOf(
+    Meditation("calming-breath", "Calming Breath", "Slow breathing to settle a busy or anxious mind.", 5, MeditationType.Guided),
+    Meditation("body-scan", "Body Scan", "Gently notice each part of your body, from head to toe.", 10, MeditationType.Guided),
+    Meditation("gratitude", "Gratitude Moment", "Think of three good things from today.", 3, MeditationType.Guided),
+    Meditation("quiet-5", "Quiet Five", "Five minutes of silence. Just sit and breathe.", 5, MeditationType.Timed),
+    Meditation("quiet-15", "Quiet Fifteen", "A longer silent sit for when you have time.", 15, MeditationType.Timed)
+)
