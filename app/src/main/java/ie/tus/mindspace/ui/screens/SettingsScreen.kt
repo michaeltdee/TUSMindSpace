@@ -2,7 +2,6 @@ package ie.tus.mindspace.ui.screens
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
@@ -10,6 +9,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -78,10 +78,11 @@ fun SettingsScreen(onContact: () -> Unit, viewModel: SettingsViewModel = viewMod
             initialMinute = settings.reminderMinute,
             is24Hour = true
         )
-        AlertDialog(
+        // TimePickerDialog is a dialog made for the TimePicker: it is wide enough for the
+        // sideways clock layout used in landscape, so nothing gets cut off.
+        TimePickerDialog(
             onDismissRequest = { showTimePicker = false },
             title = { Text("Reminder time") },
-            text = { TimePicker(state = timePickerState, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.setReminderTime(timePickerState.hour, timePickerState.minute)
@@ -91,6 +92,8 @@ fun SettingsScreen(onContact: () -> Unit, viewModel: SettingsViewModel = viewMod
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
             }
-        )
+        ) {
+            TimePicker(state = timePickerState)
+        }
     }
 }

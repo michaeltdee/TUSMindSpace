@@ -1,5 +1,6 @@
 package ie.tus.mindspace.ui.screens
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -22,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -69,32 +71,67 @@ fun SessionScreen(
         }
     }
 
+    // In landscape the screen is short, so the circle goes beside the timer and buttons instead of between them.
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     ScreenColumn(title = viewModel.meditation.title) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            Text(formatTimer(viewModel.secondsLeft), style = MaterialTheme.typography.displayLarge)
-
-            // The breathing circle: a fixed 240dp box, with the coloured circle scaled inside it,
-            // so the buttons below don't jump up and down as it grows and shrinks.
-            Box(modifier = Modifier.size(240.dp), contentAlignment = Alignment.Center) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .scale(circleScale)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-                )
-                Text(if (breathingIn) "Breathe in" else "Breathe out", style = MaterialTheme.typography.titleLarge)
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { viewModel.togglePause() }) {
-                    Text(if (viewModel.isPaused) "Resume" else "Pause")
+        if (isLandscape) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BreathingCircle(circleScale, breathingIn)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    TimerText(viewModel.secondsLeft)
+                    SessionButtons(viewModel)
                 }
-                OutlinedButton(onClick = { viewModel.end() }) { Text("End") }
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                TimerText(viewModel.secondsLeft)
+                BreathingCircle(circleScale, breathingIn)
+                SessionButtons(viewModel)
             }
         }
+    }
+}
+
+// The big mm:ss countdown.
+@Composable
+private fun TimerText(secondsLeft: Int) {
+    Text(formatTimer(secondsLeft), style = MaterialTheme.typography.displayLarge)
+}
+
+// The breathing circle: a fixed 240dp box, with the coloured circle scaled inside it,
+// so the things around it don't jump about as it grows and shrinks.
+@Composable
+private fun BreathingCircle(circleScale: Float, breathingIn: Boolean) {
+    Box(modifier = Modifier.size(240.dp), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .scale(circleScale)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+        )
+        Text(if (breathingIn) "Breathe in" else "Breathe out", style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+// The Pause/Resume and End buttons.
+@Composable
+private fun SessionButtons(viewModel: SessionViewModel) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { viewModel.togglePause() }) {
+            Text(if (viewModel.isPaused) "Resume" else "Pause")
+        }
+        OutlinedButton(onClick = { viewModel.end() }) { Text("End") }
     }
 }

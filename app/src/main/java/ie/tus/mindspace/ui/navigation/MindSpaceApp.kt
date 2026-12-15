@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,8 +35,16 @@ fun MindSpaceApp() {
     // The current route, so the matching tab can be highlighted.
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // Side rail when the window is at least 600dp wide (tablets, and phones in landscape, where
+    // a bottom bar would waste the little height there is); bottom bar otherwise.
+    val navigationType = if (LocalConfiguration.current.screenWidthDp >= 600) {
+        NavigationSuiteType.NavigationRail
+    } else {
+        NavigationSuiteType.NavigationBar
+    }
 
     NavigationSuiteScaffold(
+        layoutType = navigationType,
         navigationSuiteItems = {
             tabs.forEach { tab ->
                 item(
