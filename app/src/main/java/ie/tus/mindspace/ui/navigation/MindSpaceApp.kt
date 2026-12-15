@@ -71,7 +71,7 @@ fun MindSpaceApp() {
             // from the route: no id means a new entry. popBackStack() goes back to the list.
             composable(Routes.JOURNAL_NEW) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
             composable(Routes.JOURNAL_EDIT) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
-            composable(Routes.SESSION) { SessionScreen() }
+            composable(Routes.SESSION) { SessionScreen(onEnd = { navController.popBackStack() }) }
         }
     }
 }
