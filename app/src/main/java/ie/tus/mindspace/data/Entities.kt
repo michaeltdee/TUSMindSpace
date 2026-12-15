@@ -37,3 +37,13 @@ data class MeditationSession(
     val seconds: Int,
     val completedAt: Long = System.currentTimeMillis()
 )
+
+// The app's settings, stored as a single row with the fixed id "settings"
+// (there is only ever one set of settings, so it doesn't need a random id).
+@Entity(tableName = "settings")
+data class AppSettings(
+    @PrimaryKey val id: String = "settings",
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,   // default reminder time: 20:00
+    val reminderMinute: Int = 0
+)
