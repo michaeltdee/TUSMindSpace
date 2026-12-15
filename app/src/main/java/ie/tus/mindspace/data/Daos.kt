@@ -52,3 +52,15 @@ interface MeditationSessionDao {
     @Query("SELECT * FROM meditation_sessions ORDER BY completedAt DESC")
     fun allSessions(): Flow<List<MeditationSession>>
 }
+
+// The database queries for the single settings row.
+@Dao
+interface SettingsDao {
+    // Saves the settings (insert the first time, update after that).
+    @Upsert
+    suspend fun save(settings: AppSettings)
+
+    // The settings row, or null if nothing has been saved yet.
+    @Query("SELECT * FROM settings WHERE id = 'settings'")
+    fun settings(): Flow<AppSettings?>
+}
