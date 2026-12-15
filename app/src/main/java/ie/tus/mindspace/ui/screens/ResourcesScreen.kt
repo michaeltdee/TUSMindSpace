@@ -1,5 +1,6 @@
 package ie.tus.mindspace.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,9 +43,10 @@ fun MapUnavailableCard() {
 }
 
 // A Google Map centred on the campus, with a marker for each resource:
-// green for services, blue (azure) for events. Tapping a marker shows its name and description.
+// green for services, blue (azure) for events. Tapping a marker shows its name and description;
+// tapping that info window calls onOpenResource to open the detail screen.
 @Composable
-fun ResourcesMap(campus: Campus, resources: List<Resource>) {
+fun ResourcesMap(campus: Campus, resources: List<Resource>, onOpenResource: (String) -> Unit) {
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(campus.latitude, campus.longitude), 15f)
     }
@@ -63,15 +65,21 @@ fun ResourcesMap(campus: Campus, resources: List<Resource>) {
                 state = rememberUpdatedMarkerState(position = LatLng(resource.latitude, resource.longitude)),
                 title = resource.name,
                 snippet = resource.description, // shown under the title in the info window
-                icon = BitmapDescriptorFactory.defaultMarker(hue)
+                icon = BitmapDescriptorFactory.defaultMarker(hue),
+                onInfoWindowClick = { onOpenResource(resource.id) }
             )
         }
     }
 }
 
 // Resources tab: campus chips, Service/Event chips, a map, the matching resources, and a Contact Us button.
+// Tapping a resource (in the list or on the map) calls onOpenResource with its id.
 @Composable
-fun ResourcesScreen(onContact: () -> Unit, viewModel: ResourcesViewModel = viewModel()) {
+fun ResourcesScreen(
+    onContact: () -> Unit,
+    onOpenResource: (String) -> Unit,
+    viewModel: ResourcesViewModel = viewModel()
+) {
     val visibleResources = viewModel.visibleResources()
 
     ScreenColumn(title = "Resources") {
@@ -103,7 +111,7 @@ fun ResourcesScreen(onContact: () -> Unit, viewModel: ResourcesViewModel = viewM
         }
 
         if (mapsAvailable) {
-            ResourcesMap(campus = viewModel.selectedCampus, resources = visibleResources)
+            ResourcesMap(campus = viewModel.selectedCampus, resources = visibleResources, onOpenResource = onOpenResource)
         } else {
             MapUnavailableCard()
         }
@@ -112,7 +120,7 @@ fun ResourcesScreen(onContact: () -> Unit, viewModel: ResourcesViewModel = viewM
             Text("Nothing listed here yet.")
         }
         visibleResources.forEach { resource ->
-            MindCard(title = resource.name) {
+            MindCard(title = resource.name, modifier = Modifier.clickable { onOpenResource(resource.id) }) {
                 Text(resource.description)
                 Text("${resource.type} · ${resource.campus}", style = MaterialTheme.typography.bodySmall)
             }

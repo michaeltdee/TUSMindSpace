@@ -16,6 +16,7 @@ object Routes {
     const val RESOURCES = "resources"
     const val SETTINGS = "settings"
     const val CONTACT = "contact"
+    const val RESOURCE = "resource/{id}"             // details of one resource; {id} is filled in
     const val JOURNAL_NEW = "journal/edit"           // editor for a new entry (no id)
     const val JOURNAL_EDIT = "journal/edit/{id}"     // editor for an existing entry; {id} is filled in
     const val SESSION = "session/{meditationId}"     // a meditation session; {meditationId} is filled in
