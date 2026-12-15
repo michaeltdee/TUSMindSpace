@@ -5,7 +5,9 @@ import androidx.room.RoomDatabase
 
 // The app's Room database. It lists the tables (entities) and gives access to each DAO.
 // Room generates the real implementation of this class at build time (using KSP).
-@Database(entities = [MoodLog::class], version = 1)
+// The version number must go up whenever a table is added or changed.
+@Database(entities = [MoodLog::class, JournalEntry::class], version = 2)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun moodDao(): MoodDao
+    abstract fun journalDao(): JournalDao
 }

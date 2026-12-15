@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ie.tus.mindspace.ui.screens.HomeScreen
+import ie.tus.mindspace.ui.screens.JournalEditorScreen
 import ie.tus.mindspace.ui.screens.JournalScreen
 import ie.tus.mindspace.ui.screens.MeditateScreen
 import ie.tus.mindspace.ui.screens.ResourcesScreen
@@ -55,9 +56,12 @@ fun MindSpaceApp() {
         ) {
             composable(Routes.HOME) { HomeScreen() }
             composable(Routes.MEDITATE) { MeditateScreen() }
-            composable(Routes.JOURNAL) { JournalScreen() }
+            composable(Routes.JOURNAL) {
+                JournalScreen(onNewEntry = { navController.navigate(Routes.JOURNAL_EDIT) })
+            }
             composable(Routes.RESOURCES) { ResourcesScreen() }
             composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.JOURNAL_EDIT) { JournalEditorScreen() }
         }
     }
 }

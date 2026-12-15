@@ -15,6 +15,7 @@ object Routes {
     const val JOURNAL = "journal"
     const val RESOURCES = "resources"
     const val SETTINGS = "settings"
+    const val JOURNAL_EDIT = "journal/edit"
 }
 
 // One tab in the bottom bar / side rail: the route (screen name) it opens, its label and icon.

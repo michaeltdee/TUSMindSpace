@@ -15,3 +15,14 @@ data class MoodLog(
     val mood: String,
     val createdAt: Long = System.currentTimeMillis()
 )
+
+// One row in the "journal_entries" table: a journal entry the student wrote.
+// updatedAt changes every time the entry is edited and saved.
+@Entity(tableName = "journal_entries")
+data class JournalEntry(
+    @PrimaryKey val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val body: String,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)

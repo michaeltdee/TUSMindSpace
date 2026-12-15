@@ -1,8 +1,10 @@
 package ie.tus.mindspace.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 // The database queries for moods. Room writes the code for these functions for us.
@@ -16,4 +18,25 @@ interface MoodDao {
     // It is a Flow, so the screen is told again every time the table changes.
     @Query("SELECT * FROM mood_logs WHERE createdAt >= :startOfDay ORDER BY createdAt DESC LIMIT 1")
     fun latestMoodSince(startOfDay: Long): Flow<MoodLog?>
+}
+
+// The database queries for journal entries.
+@Dao
+interface JournalDao {
+    // "Upsert" = insert the entry if its id is new, or update the existing row if not.
+    // So one function handles both a new entry and an edited one.
+    @Upsert
+    suspend fun save(entry: JournalEntry)
+
+    // Removes the entry with the same id.
+    @Delete
+    suspend fun delete(entry: JournalEntry)
+
+    // One entry by its id, or null if it doesn't exist. Used to open an entry for editing.
+    @Query("SELECT * FROM journal_entries WHERE id = :id")
+    suspend fun getById(id: String): JournalEntry?
+
+    // Every entry, newest first. A Flow, so the list updates by itself after a save or delete.
+    @Query("SELECT * FROM journal_entries ORDER BY createdAt DESC")
+    fun allEntries(): Flow<List<JournalEntry>>
 }

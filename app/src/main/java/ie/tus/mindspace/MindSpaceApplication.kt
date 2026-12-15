@@ -11,6 +11,10 @@ class MindSpaceApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        database = Room.databaseBuilder(this, AppDatabase::class.java, "mindspace.db").build()
+        database = Room.databaseBuilder(this, AppDatabase::class.java, "mindspace.db")
+            // While developing: if the version number changes, delete the old tables and start
+            // empty instead of writing a migration. (This loses saved data, which is fine for now.)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
     }
 }
