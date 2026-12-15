@@ -7,6 +7,7 @@ import ie.tus.mindspace.MindSpaceApplication
 import ie.tus.mindspace.data.MeditationSession
 import ie.tus.mindspace.data.Mood
 import ie.tus.mindspace.data.MoodLog
+import ie.tus.mindspace.sync.CloudSync
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -31,9 +32,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Saves the tapped mood in the background. The Flow above then sends the new value to the screen.
+    // After saving to Room, it is also copied to the cloud (if Firebase is set up).
     fun saveMood(mood: Mood) {
         viewModelScope.launch {
-            moodDao.insert(MoodLog(mood = mood.name))
+            val moodLog = MoodLog(mood = mood.name)
+            moodDao.insert(moodLog)
+            CloudSync.uploadMood(moodLog)
         }
     }
 }

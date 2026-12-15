@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import ie.tus.mindspace.MindSpaceApplication
 import ie.tus.mindspace.data.JournalEntry
 import ie.tus.mindspace.data.MoodLog
+import ie.tus.mindspace.sync.CloudSync
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -53,25 +54,28 @@ class JournalEditorViewModel(
         }
     }
 
-    // Saves the entry (new or edited), then calls onDone (which goes back to the list).
-    // We wait for the save to finish before leaving, so it isn't cancelled half way.
+    // Saves the entry (new or edited) to Room, copies it to the cloud, then calls onDone
+    // (which goes back to the list). We wait for the save to finish before leaving.
     fun save(onDone: () -> Unit) {
         viewModelScope.launch {
             val entry = existingEntry
-            if (entry == null) {
-                journalDao.save(JournalEntry(title = title, body = body))
+            val entryToSave = if (entry == null) {
+                JournalEntry(title = title, body = body)
             } else {
-                journalDao.save(entry.copy(title = title, body = body, updatedAt = System.currentTimeMillis()))
+                entry.copy(title = title, body = body, updatedAt = System.currentTimeMillis())
             }
+            journalDao.save(entryToSave)
+            CloudSync.uploadJournalEntry(entryToSave)
             onDone()
         }
     }
 
-    // Deletes the entry being edited, then calls onDone.
+    // Deletes the entry being edited (from Room and from the cloud), then calls onDone.
     fun delete(onDone: () -> Unit) {
         val entry = existingEntry ?: return
         viewModelScope.launch {
             journalDao.delete(entry)
+            CloudSync.deleteJournalEntry(entry.id)
             onDone()
         }
     }
