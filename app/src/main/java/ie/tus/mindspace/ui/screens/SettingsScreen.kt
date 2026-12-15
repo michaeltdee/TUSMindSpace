@@ -24,11 +24,12 @@ import ie.tus.mindspace.data.AppSettings
 import ie.tus.mindspace.ui.components.MindCard
 import ie.tus.mindspace.ui.components.ScreenColumn
 
-// Settings tab: the daily reminder (on/off and time) and a test notification button.
+// Settings tab: the daily reminder (on/off and time), a test notification button,
+// and a link to the Contact Us screen (onContact).
 // @OptIn: Material 3 still marks TimePicker as "experimental" (its API may change), so we must say we accept that.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
+fun SettingsScreen(onContact: () -> Unit, viewModel: SettingsViewModel = viewModel()) {
     // The saved settings, or the defaults if nothing is saved yet.
     val settings = viewModel.settings.collectAsState().value ?: AppSettings()
     // True while the time picker dialog is showing.
@@ -50,6 +51,10 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
         MindCard(title = "Notifications") {
             Text("Check that reminders work on this phone.")
             Button(onClick = { viewModel.sendTestReminder() }) { Text("Send test reminder") }
+        }
+
+        MindCard(title = "Help") {
+            TextButton(onClick = onContact) { Text("Contact Us") }
         }
     }
 

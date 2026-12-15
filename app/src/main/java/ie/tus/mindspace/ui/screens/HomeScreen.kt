@@ -36,8 +36,9 @@ fun greetingFor(hour: Int): String {
 
 // Home tab: greeting, mood check-in, progress and today's affirmation.
 // The mood and the progress come from the database (through HomeViewModel).
+// onContact opens the Contact Us screen.
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
+fun HomeScreen(onContact: () -> Unit, viewModel: HomeViewModel = viewModel()) {
     // Today's mood from the database. collectAsState redraws the screen when it changes.
     val todayMood by viewModel.todayMood.collectAsState()
     val sessions by viewModel.sessions.collectAsState()
@@ -78,6 +79,11 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
 
         MindCard(title = "Today's affirmation") {
             Text(affirmation, style = MaterialTheme.typography.bodyLarge)
+        }
+
+        MindCard(title = "Need to talk to someone?") {
+            Text("TUS Student Support is here to help.")
+            OutlinedButton(onClick = onContact) { Text("Contact Us") }
         }
     }
 }
