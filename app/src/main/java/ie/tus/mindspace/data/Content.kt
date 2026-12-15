@@ -31,3 +31,12 @@ val meditations = listOf(
     Meditation("quiet-5", "Quiet Five", "Five minutes of silence. Just sit and breathe.", 5, MeditationType.Timed),
     Meditation("quiet-15", "Quiet Fifteen", "A longer silent sit for when you have time.", 15, MeditationType.Timed)
 )
+
+// TUS Student Support contact details, used by the Contact Us screen.
+// TODO: replace these placeholders with the real details from TUS Student Support.
+object SupportContacts {
+    const val PHONE = "TODO: Student Support phone"
+    const val HOURS = "TODO: Student Support opening hours"
+    const val EMAIL = "TODO: Student Support email"
+    const val EMERGENCY = "112" // Irish/EU emergency number
+}

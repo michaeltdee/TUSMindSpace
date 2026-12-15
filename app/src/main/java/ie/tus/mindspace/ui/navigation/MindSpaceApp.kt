@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ie.tus.mindspace.ui.screens.ContactScreen
 import ie.tus.mindspace.ui.screens.HomeScreen
 import ie.tus.mindspace.ui.screens.JournalEditorScreen
 import ie.tus.mindspace.ui.screens.JournalScreen
@@ -56,7 +57,7 @@ fun MindSpaceApp() {
             startDestination = Routes.HOME,
             modifier = Modifier.statusBarsPadding() // keep content below the status bar
         ) {
-            composable(Routes.HOME) { HomeScreen() }
+            composable(Routes.HOME) { HomeScreen(onContact = { navController.navigate(Routes.CONTACT) }) }
             composable(Routes.MEDITATE) {
                 MeditateScreen(onStart = { id -> navController.navigate("session/$id") })
             }
@@ -67,7 +68,8 @@ fun MindSpaceApp() {
                 )
             }
             composable(Routes.RESOURCES) { ResourcesScreen() }
-            composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.SETTINGS) { SettingsScreen(onContact = { navController.navigate(Routes.CONTACT) }) }
+            composable(Routes.CONTACT) { ContactScreen() }
             // Both journal routes show the same editor. Its ViewModel reads the {id} (if any)
             // from the route: no id means a new entry. popBackStack() goes back to the list.
             composable(Routes.JOURNAL_NEW) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
