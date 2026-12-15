@@ -17,7 +17,8 @@ private val LightColors = lightColorScheme(
     background = OffWhite,
     onBackground = DeepGreen,
     surface = OffWhite,
-    onSurface = DeepGreen
+    onSurface = DeepGreen,
+    surfaceContainer = OffWhite // the bottom bar; otherwise Material uses a lilac default
 )
 
 // Dark colour scheme: the same idea with darker backgrounds and lighter text.
@@ -31,7 +32,8 @@ private val DarkColors = darkColorScheme(
     background = NightGreen,
     onBackground = PaleGreen,
     surface = NightGreen,
-    onSurface = PaleGreen
+    onSurface = PaleGreen,
+    surfaceContainer = NightGreen
 )
 
 // Wraps every screen so it uses our colours. Picks dark or light from the phone's setting.

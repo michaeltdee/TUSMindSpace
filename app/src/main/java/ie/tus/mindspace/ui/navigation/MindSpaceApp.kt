@@ -1,0 +1,63 @@
+package ie.tus.mindspace.ui.navigation
+
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import ie.tus.mindspace.ui.screens.HomeScreen
+import ie.tus.mindspace.ui.screens.JournalScreen
+import ie.tus.mindspace.ui.screens.MeditateScreen
+import ie.tus.mindspace.ui.screens.ResourcesScreen
+import ie.tus.mindspace.ui.screens.SettingsScreen
+
+// The whole app's layout: the tab bar (or side rail) plus the screen for the current route.
+// NavigationSuiteScaffold picks a bottom bar on phones and a side rail on tablets/landscape.
+@Composable
+fun MindSpaceApp() {
+    // The navController remembers which screen is open and the back stack.
+    val navController = rememberNavController()
+    // The current route, so the matching tab can be highlighted.
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    NavigationSuiteScaffold(
+        navigationSuiteItems = {
+            tabs.forEach { tab ->
+                item(
+                    selected = currentRoute == tab.route,
+                    onClick = {
+                        navController.navigate(tab.route) {
+                            // Don't pile up screens when switching tabs: go back to the start
+                            // screen first, and don't open the same tab twice.
+                            popUpTo(navController.graph.findStartDestination().id)
+                            launchSingleTop = true
+                        }
+                    },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { Text(tab.label) }
+                )
+            }
+        }
+    ) {
+        // The NavHost swaps in the screen that matches the current route.
+        NavHost(
+            navController = navController,
+            startDestination = Routes.HOME,
+            modifier = Modifier.statusBarsPadding() // keep content below the status bar
+        ) {
+            composable(Routes.HOME) { HomeScreen() }
+            composable(Routes.MEDITATE) { MeditateScreen() }
+            composable(Routes.JOURNAL) { JournalScreen() }
+            composable(Routes.RESOURCES) { ResourcesScreen() }
+            composable(Routes.SETTINGS) { SettingsScreen() }
+        }
+    }
+}
