@@ -1,0 +1,37 @@
+package ie.tus.mindspace.ui.screens
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import ie.tus.mindspace.MindSpaceApplication
+import ie.tus.mindspace.data.Mood
+import ie.tus.mindspace.data.MoodLog
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
+
+// Holds the Home screen's data and actions. It survives screen rotation, unlike the composable.
+// AndroidViewModel gives us the Application, which is where the shared database lives.
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
+    private val moodDao = (application as MindSpaceApplication).database.moodDao()
+
+    // Today's latest mood (null if none yet). stateIn turns Room's Flow into a StateFlow
+    // the screen can read, and keeps it up to date while the screen is showing.
+    val todayMood: StateFlow<MoodLog?> = moodDao.latestMoodSince(startOfToday())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    // Saves the tapped mood in the background. The Flow above then sends the new value to the screen.
+    fun saveMood(mood: Mood) {
+        viewModelScope.launch {
+            moodDao.insert(MoodLog(mood = mood.name))
+        }
+    }
+
+    // Midnight today, in epoch millis, so we only look at moods logged today.
+    private fun startOfToday(): Long {
+        return LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+}
