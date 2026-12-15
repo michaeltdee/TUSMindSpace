@@ -18,6 +18,9 @@ import ie.tus.mindspace.data.Mood
 import ie.tus.mindspace.data.affirmations
 import ie.tus.mindspace.ui.components.MindCard
 import ie.tus.mindspace.ui.components.ScreenColumn
+import ie.tus.mindspace.util.dateOf
+import ie.tus.mindspace.util.minutesThisWeek
+import ie.tus.mindspace.util.streakFrom
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -32,11 +35,15 @@ fun greetingFor(hour: Int): String {
 }
 
 // Home tab: greeting, mood check-in, progress and today's affirmation.
-// The mood comes from the database (through HomeViewModel); progress is still fixed for now.
+// The mood and the progress come from the database (through HomeViewModel).
 @Composable
 fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
     // Today's mood from the database. collectAsState redraws the screen when it changes.
     val todayMood by viewModel.todayMood.collectAsState()
+    val sessions by viewModel.sessions.collectAsState()
+    // Work out the progress numbers from the saved sessions (see util/Streak.kt).
+    val streak = streakFrom(sessions.map { dateOf(it.completedAt) }, LocalDate.now())
+    val minutes = minutesThisWeek(sessions, LocalDate.now())
     // True while the student is picking a new mood after tapping "Change".
     var changingMood by remember { mutableStateOf(false) }
     val greeting = greetingFor(LocalTime.now().hour)
@@ -65,8 +72,8 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
         }
 
         MindCard(title = "Your progress") {
-            Text("0-day streak")
-            Text("0 minutes this week")
+            Text("$streak-day streak")
+            Text("$minutes minutes this week")
         }
 
         MindCard(title = "Today's affirmation") {

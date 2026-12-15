@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ie.tus.mindspace.MindSpaceApplication
+import ie.tus.mindspace.data.MeditationSession
 import ie.tus.mindspace.data.Mood
 import ie.tus.mindspace.data.MoodLog
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,13 +16,19 @@ import java.time.ZoneId
 
 // Holds the Home screen's data and actions. It survives screen rotation, unlike the composable.
 // AndroidViewModel gives us the Application, which is where the shared database lives.
+// The Session complete screen re-uses it too, because it needs the same sessions list.
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
-    private val moodDao = (application as MindSpaceApplication).database.moodDao()
+    private val database = (application as MindSpaceApplication).database
+    private val moodDao = database.moodDao()
 
     // Today's latest mood (null if none yet). stateIn turns Room's Flow into a StateFlow
     // the screen can read, and keeps it up to date while the screen is showing.
     val todayMood: StateFlow<MoodLog?> = moodDao.latestMoodSince(startOfToday())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    // Every saved meditation session, for the streak and the minutes this week.
+    val sessions: StateFlow<List<MeditationSession>> = database.meditationSessionDao().allSessions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Saves the tapped mood in the background. The Flow above then sends the new value to the screen.
     fun saveMood(mood: Mood) {
