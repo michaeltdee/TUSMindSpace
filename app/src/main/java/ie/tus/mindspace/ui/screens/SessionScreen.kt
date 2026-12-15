@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,9 +33,14 @@ fun formatTimer(seconds: Int): String {
 }
 
 // A meditation session: title, countdown, a breathing circle, and Pause/Resume and End buttons.
-// onEnd is called when the End button is tapped, to leave the screen.
+// When the session ends, onComplete(seconds) is called if it was saved (60+ seconds),
+// otherwise onEnd() just leaves the screen.
 @Composable
-fun SessionScreen(onEnd: () -> Unit, viewModel: SessionViewModel = viewModel()) {
+fun SessionScreen(
+    onComplete: (Int) -> Unit,
+    onEnd: () -> Unit,
+    viewModel: SessionViewModel = viewModel()
+) {
     val secondsDone = viewModel.totalSeconds - viewModel.secondsLeft
     // Breathe in for 4 seconds, then out for 4 seconds, over and over (seconds 0–3 in, 4–7 out...).
     // It follows the timer, so the circle also stops when the session is paused.
@@ -53,6 +59,14 @@ fun SessionScreen(onEnd: () -> Unit, viewModel: SessionViewModel = viewModel()) 
     DisposableEffect(viewModel.isPaused) {
         view.keepScreenOn = !viewModel.isPaused
         onDispose { view.keepScreenOn = false }
+    }
+
+    // Runs when finishedSeconds changes, i.e. once the session has ended and been saved.
+    LaunchedEffect(viewModel.finishedSeconds) {
+        val seconds = viewModel.finishedSeconds
+        if (seconds != null) {
+            if (seconds >= 60) onComplete(seconds) else onEnd()
+        }
     }
 
     ScreenColumn(title = viewModel.meditation.title) {
@@ -79,10 +93,7 @@ fun SessionScreen(onEnd: () -> Unit, viewModel: SessionViewModel = viewModel()) 
                 Button(onClick = { viewModel.togglePause() }) {
                     Text(if (viewModel.isPaused) "Resume" else "Pause")
                 }
-                OutlinedButton(onClick = {
-                    viewModel.end()
-                    onEnd()
-                }) { Text("End") }
+                OutlinedButton(onClick = { viewModel.end() }) { Text("End") }
             }
         }
     }

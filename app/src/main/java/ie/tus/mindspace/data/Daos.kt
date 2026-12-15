@@ -40,3 +40,15 @@ interface JournalDao {
     @Query("SELECT * FROM journal_entries ORDER BY createdAt DESC")
     fun allEntries(): Flow<List<JournalEntry>>
 }
+
+// The database queries for finished meditation sessions.
+@Dao
+interface MeditationSessionDao {
+    // Saves one finished session.
+    @Insert
+    suspend fun insert(session: MeditationSession)
+
+    // Every session, newest first. Used for the streak and the minutes this week.
+    @Query("SELECT * FROM meditation_sessions ORDER BY completedAt DESC")
+    fun allSessions(): Flow<List<MeditationSession>>
+}

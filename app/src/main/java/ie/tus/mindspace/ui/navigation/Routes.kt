@@ -18,6 +18,7 @@ object Routes {
     const val JOURNAL_NEW = "journal/edit"           // editor for a new entry (no id)
     const val JOURNAL_EDIT = "journal/edit/{id}"     // editor for an existing entry; {id} is filled in
     const val SESSION = "session/{meditationId}"     // a meditation session; {meditationId} is filled in
+    const val COMPLETE = "complete/{seconds}"        // "Session complete"; {seconds} is how long it was
 }
 
 // One tab in the bottom bar / side rail: the route (screen name) it opens, its label and icon.

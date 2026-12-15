@@ -26,3 +26,14 @@ data class JournalEntry(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
+
+// One row in the "meditation_sessions" table: a finished meditation session.
+// seconds is how long the student actually meditated (they may have ended early).
+@Entity(tableName = "meditation_sessions")
+data class MeditationSession(
+    @PrimaryKey val id: String = UUID.randomUUID().toString(),
+    val meditationId: String,
+    val title: String,
+    val seconds: Int,
+    val completedAt: Long = System.currentTimeMillis()
+)

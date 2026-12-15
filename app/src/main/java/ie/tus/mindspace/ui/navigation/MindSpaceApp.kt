@@ -17,6 +17,7 @@ import ie.tus.mindspace.ui.screens.JournalEditorScreen
 import ie.tus.mindspace.ui.screens.JournalScreen
 import ie.tus.mindspace.ui.screens.MeditateScreen
 import ie.tus.mindspace.ui.screens.ResourcesScreen
+import ie.tus.mindspace.ui.screens.SessionCompleteScreen
 import ie.tus.mindspace.ui.screens.SessionScreen
 import ie.tus.mindspace.ui.screens.SettingsScreen
 
@@ -71,7 +72,27 @@ fun MindSpaceApp() {
             // from the route: no id means a new entry. popBackStack() goes back to the list.
             composable(Routes.JOURNAL_NEW) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
             composable(Routes.JOURNAL_EDIT) { JournalEditorScreen(onDone = { navController.popBackStack() }) }
-            composable(Routes.SESSION) { SessionScreen(onEnd = { navController.popBackStack() }) }
+            composable(Routes.SESSION) {
+                SessionScreen(
+                    onComplete = { seconds ->
+                        // Open "Session complete" and remove the finished session from the back
+                        // stack, so pressing Back doesn't return to it.
+                        navController.navigate("complete/$seconds") {
+                            popUpTo(Routes.SESSION) { inclusive = true }
+                        }
+                    },
+                    onEnd = { navController.popBackStack() }
+                )
+            }
+            composable(Routes.COMPLETE) { backStackEntry ->
+                // Read {seconds} from the route (route arguments arrive as text).
+                val seconds = backStackEntry.arguments?.getString("seconds")?.toInt() ?: 0
+                SessionCompleteScreen(
+                    seconds = seconds,
+                    onReflect = { navController.navigate(Routes.JOURNAL_NEW) },
+                    onBackToHome = { navController.popBackStack(Routes.HOME, inclusive = false) }
+                )
+            }
         }
     }
 }
