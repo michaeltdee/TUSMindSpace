@@ -1,4 +1,4 @@
-package com.example.tusmindspace
+package ie.tus.mindspace
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.example.tusmindspace", appContext.packageName)
+        assertEquals("ie.tus.mindspace", appContext.packageName)
     }
 }

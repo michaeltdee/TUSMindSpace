@@ -1,4 +1,4 @@
-package com.example.tusmindspace
+package ie.tus.mindspace
 
 import org.junit.Test
 

@@ -1,4 +1,4 @@
-package com.example.tusmindspace.ui.theme
+package ie.tus.mindspace.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
