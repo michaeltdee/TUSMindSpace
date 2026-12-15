@@ -6,6 +6,12 @@ plugins {
     alias(libs.plugins.ksp) // runs Room's code generator
 }
 
+// The Google Services plugin reads app/google-services.json and sets up Firebase.
+// Only apply it if that file exists, so the app still builds (without cloud features) when it's missing.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Read MAPS_API_KEY from local.properties (a file that is never committed to git).
 // If the file or the key is missing, the key is just "" and the app shows "Map unavailable".
 val localProperties = Properties()
@@ -71,6 +77,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.maps.compose)
+    implementation(platform(libs.firebase.bom)) // the BoM picks matching versions of the Firebase libraries
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services) // lets us "await()" Firebase tasks in coroutines
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

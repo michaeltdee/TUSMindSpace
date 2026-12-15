@@ -21,11 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ie.tus.mindspace.data.AppSettings
+import ie.tus.mindspace.sync.CloudSync
 import ie.tus.mindspace.ui.components.MindCard
 import ie.tus.mindspace.ui.components.ScreenColumn
 
 // Settings tab: the daily reminder (on/off and time), a test notification button,
-// and a link to the Contact Us screen (onContact).
+// the cloud backup status, and a link to the Contact Us screen (onContact).
 // @OptIn: Material 3 still marks TimePicker as "experimental" (its API may change), so we must say we accept that.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +52,10 @@ fun SettingsScreen(onContact: () -> Unit, viewModel: SettingsViewModel = viewMod
         MindCard(title = "Notifications") {
             Text("Check that reminders work on this phone.")
             Button(onClick = { viewModel.sendTestReminder() }) { Text("Send test reminder") }
+        }
+
+        MindCard(title = "Cloud backup") {
+            Text(CloudSync.status)
         }
 
         MindCard(title = "Help") {
